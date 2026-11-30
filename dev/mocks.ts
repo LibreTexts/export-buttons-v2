@@ -105,6 +105,11 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Res
     });
   }
 
+  // Only reached when the Commons entry is missing, as for a Private or Workbench book.
+  if (url.includes('/api/v1/project/find-by-book/')) {
+    return json({ projectID: 'sample-project-id' });
+  }
+
   // Shapeshift job submission and polling: report an immediately finished job so the
   // "Compiling…" -> "Finished" transition can be exercised without hitting the service.
   if (url.includes('downloads.libretexts.org/api/v1/job')) {

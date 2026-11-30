@@ -52,6 +52,11 @@ export interface CommonsBookResponse {
   book?: CommonsBook;
 }
 
+/** `GET /api/v1/project/find-by-book/{bookID}` on commons.libretexts.org. */
+export interface ConductorProjectResponse {
+  projectID?: string;
+}
+
 /** A Shapeshift export job. */
 export interface ShapeshiftJob {
   id: string;

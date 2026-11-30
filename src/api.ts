@@ -6,7 +6,7 @@
  */
 import { SHAPESHIFT_API } from './constants';
 import { state } from './state';
-import type { CommonsBook, CommonsBookResponse } from './types/api';
+import type { CommonsBook, CommonsBookResponse, ConductorProjectResponse } from './types/api';
 
 /**
  * Builds the Shapeshift book identifier (e.g. "chem-12345") for the current text.
@@ -105,6 +105,33 @@ export const getBookCommonsEntry = async (
           window.dispatchEvent(commonsInfoAvailable);
         }
         return bookData ?? null;
+      }
+    } catch (e) {
+      console.error(`[ExportButtons]: ${(e as Error).toString()}`);
+    }
+  }
+  return null;
+};
+
+/**
+ * Looks up the book's Conductor project directly. Only needed when the Commons entry is
+ * missing (Private or Workbench books 404 there), since the entry carries `projectID`.
+ *
+ * @returns {Promise<string|null>} The linked project ID, or null if none was found.
+ */
+export const getBookProjectID = async (): Promise<string | null> => {
+  if (!state.currentCoverpage) {
+    await loadCoverpage();
+  }
+  if (state.currentCoverpage) {
+    try {
+      const conductorRes = await fetch(
+        `https://commons.libretexts.org/api/v1/project/find-by-book/${state.currentSubdomain}-${state.currentCoverpage.id}`,
+        { headers: { 'X-Requested-With': 'XMLHttpRequest' } },
+      );
+      if (conductorRes.status === 200) {
+        const projectData: ConductorProjectResponse = await conductorRes.json();
+        return projectData.projectID ?? null;
       }
     } catch (e) {
       console.error(`[ExportButtons]: ${(e as Error).toString()}`);

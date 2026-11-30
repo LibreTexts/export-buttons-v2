@@ -6,6 +6,7 @@ import {
   getBook,
   getBookCommonsEntry,
   getBookID,
+  getBookProjectID,
   getDownloadURL,
 } from './api';
 import { batch } from './batch';
@@ -441,7 +442,11 @@ const buildExportButtons = async (prefetched?: CommonsBook): Promise<void> => {
       document.body.append(donorBoxScript);
     }
 
-    const conductorProjectID = commonsEntry?.projectID;
+    // Private and Workbench books 404 on Commons, so only those fall back to find-by-book.
+    // Only Pro users see the button, so anonymous readers skip the extra request.
+    const conductorProjectID = commonsEntry
+      ? commonsEntry.projectID
+      : isPro ? await getBookProjectID() : null;
     if (conductorProjectID) {
       LibreTexts.current.projectID = conductorProjectID;
       window.dispatchEvent(new Event('libre-projectinfoavailable', { cancelable: true }));
